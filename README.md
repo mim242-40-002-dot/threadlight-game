@@ -4,7 +4,11 @@ Threadlight is an original constellation-weaving puzzle game designed and develo
 
 ## Live website
 
-The verified GitHub Pages URL will be added after deployment.
+[Play Threadlight on GitHub Pages](https://mim242-40-002-dot.github.io/threadlight-game/)
+
+## Source repository
+
+[View the public GitHub repository](https://github.com/mim242-40-002-dot/threadlight-game)
 
 ## Core features
 
