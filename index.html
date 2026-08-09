@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threadlight — A constellation-weaving puzzle game</title>
+  <meta name="description" content="Threadlight is an original, accessible web puzzle where players trace elemental constellations, protect their sparks and build luminous threads.">
+  <meta name="theme-color" content="#090d1d">
+  <meta property="og:title" content="Threadlight — Weave the hidden constellation">
+  <meta property="og:description" content="Trace elemental patterns across a living star-grid in this original keyboard- and touch-friendly puzzle game.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/images/threadlight-social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preload" href="css/style.css" as="style">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/game.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#game">Skip to the game</a>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="#top" aria-label="Threadlight home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Threadlight</span>
+    </a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span></span><span class="sr-only">Open navigation</span>
+    </button>
+    <nav id="site-nav" data-nav aria-label="Main navigation">
+      <a href="#game">Play</a>
+      <a href="#how">How it works</a>
+      <a href="#concept">The concept</a>
+      <button class="quiet-button" type="button" data-open-instructions>Instructions</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">An original constellation puzzle</p>
+        <h1 id="hero-title">Weave the pattern before the <em>stars go quiet.</em></h1>
+        <p class="hero-lead">Read the elemental sequence, find a path through the star-grid and protect your three sparks. Every correct choice turns logic into light.</p>
+        <div class="hero-actions">
+          <a class="button" href="#game" data-start-link>Start weaving</a>
+          <button class="text-button" type="button" data-open-instructions>Learn the rules <span aria-hidden="true">↗</span></button>
+        </div>
+        <ul class="hero-notes" aria-label="Game features">
+          <li>No download</li>
+          <li>Keyboard + touch</li>
+          <li>No account</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="hero-thread"></div>
+        <span class="star star-a">●</span>
+        <span class="star star-b">◆</span>
+        <span class="star star-c">≈</span>
+        <span class="star star-d">▲</span>
+        <strong>Find<br>the thread</strong>
+      </div>
+    </section>
+
+    <section class="game-section" id="game" aria-labelledby="game-title">
+      <div class="section-intro">
+        <div>
+          <p class="eyebrow">Live puzzle board</p>
+          <h2 id="game-title">Your constellation is waiting.</h2>
+        </div>
+        <p>Follow the sequence from left to right. Begin anywhere, then move only to an adjacent star—up, down, left or right.</p>
+      </div>
+
+      <div class="game-shell" data-game-shell>
+        <section class="game-panel" aria-label="Threadlight game">
+          <div class="game-toolbar">
+            <div class="round-label">
+              <span>Current weave</span>
+              <strong>Round <span data-round>1</span></strong>
+            </div>
+            <div class="game-stats" aria-label="Game statistics">
+              <div><span>Score</span><strong data-score>0</strong></div>
+              <div><span>Best</span><strong data-best>0</strong></div>
+              <div><span>Sparks</span><strong data-sparks aria-label="3 sparks remaining">● ● ●</strong></div>
+            </div>
+          </div>
+
+          <div class="sequence-panel">
+            <div>
+              <span class="mini-label">Pattern to weave</span>
+              <p data-progress-text>Choose a Dawn star to begin.</p>
+            </div>
+            <ol class="target-sequence" data-sequence aria-label="Target elemental sequence"></ol>
+          </div>
+
+          <div class="board-frame">
+            <div class="game-board" data-board role="grid" aria-label="Five by five constellation grid"></div>
+            <div class="board-glow" aria-hidden="true"></div>
+          </div>
+
+          <p class="game-message" data-message role="status" aria-live="polite">The grid is ready. Follow the pattern above.</p>
+
+          <div class="game-controls">
+            <button class="button compact" type="button" data-new-game>New thread</button>
+            <button class="control-button" type="button" data-undo disabled>Undo last star</button>
+            <button class="control-button" type="button" data-sound aria-pressed="false">Sound: off</button>
+          </div>
+          <p class="keyboard-note">Keyboard: use arrow keys to move between stars and Enter or Space to select.</p>
+        </section>
+
+        <aside class="game-sidebar" aria-labelledby="legend-title">
+          <div>
+            <p class="eyebrow">Element key</p>
+            <h3 id="legend-title">Read shape and colour.</h3>
+            <p>Every element has a unique symbol, so the puzzle never relies on colour alone.</p>
+          </div>
+          <ul class="element-legend">
+            <li><span class="element dawn" aria-hidden="true">●</span><div><strong>Dawn</strong><small>Warm beginning</small></div></li>
+            <li><span class="element tide" aria-hidden="true">≈</span><div><strong>Tide</strong><small>Calm movement</small></div></li>
+            <li><span class="element moss" aria-hidden="true">◆</span><div><strong>Moss</strong><small>Grounded growth</small></div></li>
+            <li><span class="element ember" aria-hidden="true">▲</span><div><strong>Ember</strong><small>Focused energy</small></div></li>
+            <li><span class="element prism" aria-hidden="true">✣</span><div><strong>Prism</strong><small>Matches any element</small></div></li>
+          </ul>
+          <div class="sidebar-note">
+            <span>Local by design</span>
+            <p>Your best score stays on this device. No account or personal data is required.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="how-section" id="how" aria-labelledby="how-title">
+      <div class="section-intro">
+        <div><p class="eyebrow">Three simple rules</p><h2 id="how-title">Observe. Connect. Recover.</h2></div>
+        <p>Threadlight rewards spatial planning rather than speed. Take your time, inspect the decoys and keep the thread alive.</p>
+      </div>
+      <div class="rule-grid">
+        <article><span>01</span><h3>Read the sequence</h3><p>Match each shape in order. A Prism can become whichever element the pattern needs.</p></article>
+        <article><span>02</span><h3>Stay adjacent</h3><p>Your next star must share an edge with the last one. Diagonal jumps break the thread.</p></article>
+        <article><span>03</span><h3>Protect your sparks</h3><p>A wrong star costs one spark. Complete the weave to earn a round bonus and a longer pattern.</p></article>
+      </div>
+    </section>
+
+    <section class="concept-section" id="concept" aria-labelledby="concept-title">
+      <div class="concept-card">
+        <p class="eyebrow">Why it feels different</p>
+        <h2 id="concept-title">A memory game turned inside out.</h2>
+        <p>Instead of hiding the sequence, Threadlight shows it openly and hides the route. The challenge lives between pattern recognition, spatial reasoning and risk: several stars may look correct, but only one path can complete the whole constellation.</p>
+      </div>
+      <div class="concept-metrics" aria-label="Game design facts">
+        <div><strong>25</strong><span>interactive stars</span></div>
+        <div><strong>3</strong><span>sparks per round</span></div>
+        <div><strong>∞</strong><span>generated puzzles</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Threadlight</span></a>
+    <p>Designed and developed by Jannatun Nur Mim · MCT, Daffodil International University</p>
+    <p>© <span data-year></span> · An original browser game</p>
+  </footer>
+
+  <dialog class="game-dialog instructions-dialog" data-instructions aria-labelledby="instructions-title">
+    <button class="dialog-close" type="button" data-close-instructions aria-label="Close instructions">×</button>
+    <p class="eyebrow">How to play</p>
+    <h2 id="instructions-title">Weave one continuous thread.</h2>
+    <ol>
+      <li>Read the target shapes from left to right.</li>
+      <li>Select any star matching the first shape.</li>
+      <li>Continue through edge-adjacent stars matching the next shapes.</li>
+      <li>Use the Prism as a wildcard when it appears.</li>
+      <li>Finish before three mistakes use all your sparks.</li>
+    </ol>
+    <button class="button" type="button" data-close-instructions data-focus-board>Play now</button>
+  </dialog>
+
+  <dialog class="game-dialog result-dialog" data-result aria-labelledby="result-title">
+    <p class="eyebrow" data-result-kicker>Constellation complete</p>
+    <h2 id="result-title" data-result-title>The thread is glowing.</h2>
+    <p data-result-copy>Your pattern was complete.</p>
+    <div class="result-score"><span>Current score</span><strong data-result-score>0</strong></div>
+    <div class="dialog-actions">
+      <button class="button" type="button" data-next-round>Next weave</button>
+      <button class="control-button" type="button" data-share>Copy result</button>
+    </div>
+  </dialog>
+</body>
+</html>
