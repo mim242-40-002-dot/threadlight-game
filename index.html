@@ -3,22 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Threadlight — A constellation-weaving puzzle game</title>
-  <meta name="description" content="Threadlight is an original, accessible web puzzle where players trace elemental constellations, protect their sparks and build luminous threads.">
+  <title>Threadlight AI — An adaptive constellation puzzle</title>
+  <meta name="description" content="Threadlight is an accessible constellation puzzle with a private, on-device AI guide that adapts each challenge to the way you play.">
   <meta name="theme-color" content="#090d1d">
-  <meta property="og:title" content="Threadlight — Weave the hidden constellation">
-  <meta property="og:description" content="Trace elemental patterns across a living star-grid in this original keyboard- and touch-friendly puzzle game.">
+  <meta property="og:title" content="Threadlight AI — The constellation learns you">
+  <meta property="og:description" content="Trace elemental patterns while an on-device neural guide adapts the challenge to your play style.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mim242-40-002-dot.github.io/threadlight-game/">
-  <meta property="og:image" content="https://mim242-40-002-dot.github.io/threadlight-game/assets/images/threadlight-social-card.png">
+  <meta property="og:image" content="https://mim242-40-002-dot.github.io/threadlight-game/assets/images/threadlight-ai-social-card.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Threadlight — Weave the hidden constellation">
-  <meta name="twitter:description" content="An original keyboard- and touch-friendly constellation puzzle.">
+  <meta name="twitter:title" content="Threadlight AI — The constellation learns you">
+  <meta name="twitter:description" content="An adaptive, private and keyboard-friendly constellation puzzle.">
   <link rel="canonical" href="https://mim242-40-002-dot.github.io/threadlight-game/">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
   <link rel="preload" href="css/style.css" as="style">
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
   <script src="js/game.js" defer></script>
+  <script src="js/ai-guide.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#game">Skip to the game</a>
@@ -33,6 +35,7 @@
     </button>
     <nav id="site-nav" data-nav aria-label="Main navigation">
       <a href="#game">Play</a>
+      <a href="#oracle">AI guide</a>
       <a href="#how">How it works</a>
       <a href="#concept">The concept</a>
       <button class="quiet-button" type="button" data-open-instructions>Instructions</button>
@@ -42,9 +45,9 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">An original constellation puzzle</p>
-        <h1 id="hero-title">Weave the pattern before the <em>stars go quiet.</em></h1>
-        <p class="hero-lead">Read the elemental sequence, find a path through the star-grid and protect your three sparks. Every correct choice turns logic into light.</p>
+        <p class="eyebrow">An adaptive constellation puzzle</p>
+        <h1 id="hero-title">The constellation <em>learns your rhythm.</em></h1>
+        <p class="hero-lead">Read the elemental sequence, trace a path through the star-grid and protect your sparks. A private neural guide studies only the way you play, then shapes the next weave around you.</p>
         <div class="hero-actions">
           <a class="button" href="#game" data-start-link>Start weaving</a>
           <button class="text-button" type="button" data-open-instructions>Learn the rules <span aria-hidden="true">↗</span></button>
@@ -52,7 +55,7 @@
         <ul class="hero-notes" aria-label="Game features">
           <li>No download</li>
           <li>Keyboard + touch</li>
-          <li>No account</li>
+          <li>Private on-device AI</li>
         </ul>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -82,6 +85,7 @@
             <div class="round-label">
               <span>Current weave</span>
               <strong>Round <span data-round>1</span></strong>
+              <small><span data-difficulty>Balanced</span> mode</small>
             </div>
             <div class="game-stats" aria-label="Game statistics">
               <div><span>Score</span><strong data-score>0</strong></div>
@@ -114,6 +118,27 @@
         </section>
 
         <aside class="game-sidebar" aria-labelledby="legend-title">
+          <section class="oracle-card" id="oracle" aria-labelledby="oracle-title" data-ai-panel>
+            <div class="oracle-heading">
+              <span class="oracle-sigil" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div>
+                <p class="eyebrow">Neural constellation guide</p>
+                <h3 id="oracle-title">The Oracle</h3>
+              </div>
+            </div>
+            <p class="oracle-copy" data-ai-copy>The Oracle is waking up. Your first weave begins in Balanced mode.</p>
+            <div class="oracle-profile" aria-live="polite">
+              <span>Next weave</span>
+              <strong data-ai-profile>Balanced</strong>
+              <small data-ai-confidence>Preparing local model…</small>
+            </div>
+            <div class="confidence-track" aria-hidden="true"><span data-ai-meter></span></div>
+            <div class="oracle-actions">
+              <button class="control-button" type="button" data-ai-hint>Ask for a hint</button>
+              <button class="control-button" type="button" data-ai-toggle aria-pressed="true">AI guide: on</button>
+            </div>
+            <p class="privacy-note"><strong>Private by design.</strong> The model runs in this browser. No gameplay or personal data is uploaded.</p>
+          </section>
           <div>
             <p class="eyebrow">Element key</p>
             <h3 id="legend-title">Read shape and colour.</h3>
@@ -131,6 +156,26 @@
             <p>Your best score stays on this device. No account or personal data is required.</p>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="ai-section" aria-labelledby="ai-title">
+      <div class="ai-visual" aria-hidden="true">
+        <span class="neuron n1"></span><span class="neuron n2"></span><span class="neuron n3"></span>
+        <span class="neuron n4"></span><span class="neuron n5"></span><span class="neuron n6"></span>
+        <i class="synapse s1"></i><i class="synapse s2"></i><i class="synapse s3"></i><i class="synapse s4"></i>
+        <strong>4 → 8 → 3</strong>
+      </div>
+      <div class="ai-story">
+        <p class="eyebrow">How the intelligence works</p>
+        <h2 id="ai-title">Small model.<br>Visible decisions.</h2>
+        <p>The Oracle uses a compact TensorFlow.js neural network with four play signals: accuracy, pace, mistakes and independence. It predicts one of three challenge profiles for the next round—Guided, Balanced or Expert.</p>
+        <ul class="signal-list">
+          <li><span>01</span><div><strong>Accuracy</strong><small>How often selections continue a valid thread</small></div></li>
+          <li><span>02</span><div><strong>Pace</strong><small>How deliberately the current weave is solved</small></div></li>
+          <li><span>03</span><div><strong>Recovery</strong><small>Mistakes, undo use and requested hints</small></div></li>
+        </ul>
+        <p class="model-note">If the free model library cannot load, Threadlight remains fully playable in Balanced mode.</p>
       </div>
     </section>
 
@@ -154,7 +199,7 @@
       </div>
       <div class="concept-metrics" aria-label="Game design facts">
         <div><strong>25</strong><span>interactive stars</span></div>
-        <div><strong>3</strong><span>sparks per round</span></div>
+        <div><strong>3</strong><span>adaptive profiles</span></div>
         <div><strong>∞</strong><span>generated puzzles</span></div>
       </div>
     </section>
@@ -163,7 +208,7 @@
   <footer>
     <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Threadlight</span></a>
     <p>Designed and developed by Jannatun Nur Mim · MCT, Daffodil International University</p>
-    <p>© <span data-year></span> · An original browser game</p>
+    <p>© <span data-year></span> · Original game · Private on-device AI</p>
   </footer>
 
   <dialog class="game-dialog instructions-dialog" data-instructions aria-labelledby="instructions-title">

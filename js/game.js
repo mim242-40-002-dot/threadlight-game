@@ -11,12 +11,18 @@
   const BASIC_TYPES = ['dawn', 'tide', 'moss', 'ember'];
   const BOARD_SIZE = 5;
   const STORAGE_KEY = 'threadlight-best-score';
+  const AI_PROFILES = {
+    guided: { baseLength: 5, maxLength: 7, pathPrisms: 2, scoreMultiplier: .9 },
+    balanced: { baseLength: 6, maxLength: 9, pathPrisms: 1, scoreMultiplier: 1 },
+    expert: { baseLength: 7, maxLength: 11, pathPrisms: 0, scoreMultiplier: 1.2 },
+  };
 
   const boardElement = document.querySelector('[data-board]');
   const sequenceElement = document.querySelector('[data-sequence]');
   const scoreElement = document.querySelector('[data-score]');
   const bestElement = document.querySelector('[data-best]');
   const roundElement = document.querySelector('[data-round]');
+  const difficultyElement = document.querySelector('[data-difficulty]');
   const sparksElement = document.querySelector('[data-sparks]');
   const messageElement = document.querySelector('[data-message]');
   const progressElement = document.querySelector('[data-progress-text]');
@@ -39,6 +45,9 @@
     sound: false,
     audioContext: null,
     resultMode: 'success',
+    aiProfile: 'balanced',
+    roundStartedAt: performance.now(),
+    metrics: { attempts: 0, correct: 0, mistakes: 0, undos: 0, hints: 0 },
   };
 
   function randomInt(max) {
@@ -80,7 +89,7 @@
       }
       if (path.length === length) return path;
     }
-    return [0, 1, 2, 3, 4, 9, 14, 19, 24].slice(0, length);
+    return [0, 1, 2, 3, 4, 9, 8, 7, 6, 11, 12].slice(0, length);
   }
 
   function createSequence(length) {
@@ -93,7 +102,8 @@
   }
 
   function generateRound({ resetSparks = true } = {}) {
-    const length = Math.min(6 + state.round - 1, 9);
+    const profile = AI_PROFILES[state.aiProfile];
+    const length = Math.min(profile.baseLength + state.round - 1, profile.maxLength);
     state.sequence = createSequence(length);
     state.solutionPath = createPath(length);
     state.board = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, () => BASIC_TYPES[randomInt(BASIC_TYPES.length)]);
@@ -101,11 +111,13 @@
       state.board[boardIndex] = state.sequence[sequenceIndex];
     });
 
-    if (state.round >= 2) {
-      const prismStep = 1 + randomInt(Math.max(1, length - 2));
-      state.board[state.solutionPath[prismStep]] = 'prism';
+    if (profile.pathPrisms) {
+      const eligibleSteps = shuffle(Array.from({ length: Math.max(1, length - 2) }, (_, index) => index + 1));
+      eligibleSteps.slice(0, profile.pathPrisms).forEach((step) => {
+        state.board[state.solutionPath[step]] = 'prism';
+      });
     }
-    if (state.round >= 4) {
+    if (state.round >= 4 && state.aiProfile !== 'guided') {
       const available = state.board.map((_, index) => index).filter((index) => !state.solutionPath.includes(index));
       state.board[available[randomInt(available.length)]] = 'prism';
     }
@@ -113,11 +125,14 @@
     state.selected = [];
     state.streak = 0;
     state.locked = false;
+    state.roundStartedAt = performance.now();
+    state.metrics = { attempts: 0, correct: 0, mistakes: 0, undos: 0, hints: 0 };
     if (resetSparks) state.sparks = 3;
     renderBoard();
     renderSequence();
     updateInterface();
-    setMessage(`The grid is ready. Choose a ${ELEMENTS[state.sequence[0]].label} star to begin.`);
+    setMessage(`${capitalize(state.aiProfile)} weave ready. Choose a ${ELEMENTS[state.sequence[0]].label} star to begin.`);
+    window.dispatchEvent(new CustomEvent('threadlight:roundstart', { detail: getSnapshot() }));
   }
 
   function renderBoard() {
@@ -167,6 +182,7 @@
 
   function selectNode(index) {
     if (state.locked) return;
+    state.metrics.attempts += 1;
     const button = boardElement.querySelector(`[data-index="${index}"]`);
     const expected = state.sequence[state.selected.length];
     const type = state.board[index];
@@ -176,9 +192,10 @@
     const isMatch = type === expected || type === 'prism';
 
     if (isUnused && isAdjacent && isMatch) {
+      state.metrics.correct += 1;
       state.selected.push(index);
       state.streak += 1;
-      state.score += 100 + (state.streak * 20) + (state.round * 15);
+      state.score += Math.round((100 + (state.streak * 20) + (state.round * 15)) * AI_PROFILES[state.aiProfile].scoreMultiplier);
       button.classList.add('is-selected');
       button.setAttribute('aria-pressed', 'true');
       playTone(type, .08);
@@ -199,6 +216,7 @@
   }
 
   function registerMistake(button, checks) {
+    state.metrics.mistakes += 1;
     state.sparks -= 1;
     state.streak = 0;
     state.score = Math.max(0, state.score - 35);
@@ -217,7 +235,7 @@
 
   function completeRound() {
     state.locked = true;
-    const bonus = state.sparks * 125 + state.round * 80;
+    const bonus = Math.round((state.sparks * 125 + state.round * 80) * AI_PROFILES[state.aiProfile].scoreMultiplier);
     state.score += bonus;
     updateBest();
     updateInterface();
@@ -229,6 +247,7 @@
     document.querySelector('[data-result-copy]').textContent = `You completed round ${state.round} with ${state.sparks} ${state.sparks === 1 ? 'spark' : 'sparks'} remaining.`;
     document.querySelector('[data-result-score]').textContent = formatScore(state.score);
     document.querySelector('[data-next-round]').textContent = 'Next weave';
+    publishRoundResult(true);
     window.setTimeout(() => resultDialog.showModal(), 420);
   }
 
@@ -242,11 +261,13 @@
     document.querySelector('[data-result-copy]').textContent = 'A fresh constellation will keep the same round and score. Look ahead before choosing the next matching star.';
     document.querySelector('[data-result-score]').textContent = formatScore(state.score);
     document.querySelector('[data-next-round]').textContent = 'Retry round';
+    publishRoundResult(false);
     window.setTimeout(() => resultDialog.showModal(), 780);
   }
 
   function undoSelection() {
     if (!state.selected.length || state.locked) return;
+    state.metrics.undos += 1;
     const index = state.selected.pop();
     const button = boardElement.querySelector(`[data-index="${index}"]`);
     button?.classList.remove('is-selected');
@@ -287,6 +308,7 @@
     scoreElement.textContent = formatScore(state.score);
     bestElement.textContent = formatScore(state.best);
     roundElement.textContent = String(state.round);
+    difficultyElement.textContent = capitalize(state.aiProfile);
     sparksElement.textContent = `${'● '.repeat(state.sparks)}${'○ '.repeat(3 - state.sparks)}`.trim();
     sparksElement.setAttribute('aria-label', `${state.sparks} ${state.sparks === 1 ? 'spark' : 'sparks'} remaining`);
     undoButton.disabled = !state.selected.length || state.locked;
@@ -304,6 +326,78 @@
 
   function formatScore(value) {
     return new Intl.NumberFormat('en-US').format(value);
+  }
+
+  function capitalize(value) {
+    return value[0].toUpperCase() + value.slice(1);
+  }
+
+  function getSnapshot() {
+    const duration = Math.max(1, Math.round((performance.now() - state.roundStartedAt) / 1000));
+    const accuracy = state.metrics.attempts ? state.metrics.correct / state.metrics.attempts : 1;
+    return {
+      round: state.round,
+      score: state.score,
+      profile: state.aiProfile,
+      duration,
+      accuracy,
+      ...state.metrics,
+    };
+  }
+
+  function publishRoundResult(success) {
+    window.dispatchEvent(new CustomEvent('threadlight:roundcomplete', {
+      detail: { ...getSnapshot(), success },
+    }));
+  }
+
+  function findViableContinuation() {
+    const used = new Set(state.selected);
+    const startStep = state.selected.length;
+
+    function search(current, step) {
+      if (step === state.sequence.length) return [];
+      const expected = state.sequence[step];
+      const candidates = current === undefined
+        ? state.board.map((_, index) => index)
+        : neighbours(current);
+
+      for (const candidate of candidates) {
+        const type = state.board[candidate];
+        if (used.has(candidate) || (type !== expected && type !== 'prism')) continue;
+        used.add(candidate);
+        const rest = search(candidate, step + 1);
+        if (rest) return [candidate, ...rest];
+        used.delete(candidate);
+      }
+      return null;
+    }
+
+    return search(state.selected.at(-1), startStep);
+  }
+
+  function requestHint() {
+    if (state.locked) return { ok: false, message: 'Begin a fresh weave before asking the Oracle.' };
+    const continuation = findViableContinuation();
+    if (!continuation?.length) {
+      setMessage('This route has reached a dead end. Undo one star and ask again.', 'error');
+      return { ok: false, message: 'The current route needs one undo before a viable hint is available.' };
+    }
+
+    const nextIndex = continuation[0];
+    const node = boardElement.querySelector(`[data-index="${nextIndex}"]`);
+    state.metrics.hints += 1;
+    state.score = Math.max(0, state.score - 75);
+    node?.classList.add('is-hint');
+    window.setTimeout(() => node?.classList.remove('is-hint'), 2600);
+    updateInterface();
+    setMessage(`The Oracle found a viable ${ELEMENTS[state.board[nextIndex]].label} star. The signal will fade soon.`);
+    node?.focus();
+    return { ok: true, index: nextIndex };
+  }
+
+  function setAIProfile(profile) {
+    if (profile in AI_PROFILES) state.aiProfile = profile;
   }
 
   function readBest() {
@@ -443,5 +537,13 @@
 
   window.addEventListener('resize', drawThread, { passive: true });
   document.querySelector('[data-year]').textContent = String(new Date().getFullYear());
+
+  window.ThreadlightGame = Object.freeze({
+    getSnapshot,
+    requestHint,
+    setAIProfile,
+  });
+  window.dispatchEvent(new CustomEvent('threadlight:ready'));
+
   generateRound();
 })();

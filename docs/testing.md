@@ -17,10 +17,13 @@
 - Sound opt-in and result copy control
 - Mobile navigation, focus visibility and Escape behavior
 - Arrow-key board navigation and Enter/Space activation
+- Neural profile prediction, strategic hint search and AI pause/resume
+- Guided-mode sequence and wildcard adaptation after repeated mistakes
+- TensorFlow.js failure fallback with the core game remaining available
 
 ## Responsive targets
 
-Tested at 390x844, 768x1024 and 1440x900. Every size rendered 25 interactive nodes with zero horizontal overflow. At 390px the navigation collapsed correctly and the board remained touch-friendly; at 768px and 1440px the full navigation and wider board layouts were preserved.
+Tested at 390x844, 768x1024, 1366x768, 1440x900 and 1920x1080. Every size rendered 25 interactive nodes, the Oracle panel and zero horizontal overflow. At 390px the navigation collapsed correctly and the board remained touch-friendly; wider layouts preserved the full navigation and adaptive model explanation.
 
 ## Browser scope
 
